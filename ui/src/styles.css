@@ -1,0 +1,108 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+:root {
+  color-scheme: dark;
+  --bg: #0a0e13;
+  --panel: #11161f;
+  --panel-2: #151c26;
+  --line: #1e2937;
+  --ink: #e7ecf3;
+  --muted: #8b96a5;
+  --lime: #c8f135;
+  --cyan: #64d8e8;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(1200px 600px at 15% -10%, rgba(200, 241, 53, 0.08), transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, rgba(100, 216, 232, 0.06), transparent 55%),
+    var(--bg);
+  color: var(--ink);
+  font-family: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "cv05" 1, "tnum" 1;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+::selection {
+  background: rgba(200, 241, 53, 0.28);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2a3546;
+  border-radius: 999px;
+  border: 2px solid var(--bg);
+}
+
+.card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent 35%), var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  box-shadow: 0 20px 50px -30px rgba(0, 0, 0, 0.85);
+}
+
+.card-soft {
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.hairline {
+  border-color: var(--line);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.lime {
+  color: var(--lime);
+}
+
+.no-drag {
+  -webkit-app-region: no-drag;
+}
+
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+[role="slider"]:focus-visible {
+  outline: 2px solid rgba(200, 241, 53, 0.65);
+  outline-offset: 2px;
+}
+
+@keyframes shimmer {
+  0% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.45;
+  }
+}
+
+.pulse-soft {
+  animation: shimmer 1.6s ease-in-out infinite;
+}
