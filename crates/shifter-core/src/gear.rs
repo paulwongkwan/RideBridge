@@ -1,5 +1,12 @@
 //! Virtual drivetrain: Zwift-style gear ranges, rings, cassette and shift styles.
 
+pub const RANGE_ROAD_SHIMANO_COMPACT: &str = "Road · Shimano 12s Compact 50/34 11-34";
+pub const RANGE_ROAD_SHIMANO_RACE: &str = "Road · Shimano 12s Race 52/36 11-30";
+pub const RANGE_ROAD_SRAM_CLIMB: &str = "Road · SRAM AXS 12s 46/33 10-36";
+pub const RANGE_GRAVEL_GRX: &str = "Gravel · Shimano GRX 2x12 48/31 11-36";
+pub const RANGE_MTB_SHIMANO_1X12: &str = "MTB · Shimano XT 1x12 32T 10-51";
+pub const RANGE_MTB_SRAM_EAGLE: &str = "MTB · SRAM Eagle 1x12 32T 10-52";
+
 pub const RANGE_MIXED: &str = "Mixed Terrain 1x24";
 pub const RANGE_FLAT: &str = "Flat 53/39 10-28";
 pub const RANGE_ALL_ROUND: &str = "All-Arounder 48/35 10-33";
@@ -90,6 +97,42 @@ impl RangeSpec {
 
 pub fn ranges(custom_rings: &[u32], custom_cogs: &[u32]) -> Vec<RangeSpec> {
     let mut out = vec![
+        RangeSpec {
+            name: RANGE_ROAD_SHIMANO_COMPACT.to_string(),
+            rings: vec![50, 34],
+            cogs: vec![11, 12, 13, 14, 15, 17, 19, 21, 24, 27, 30, 34],
+            virtual_ratios: None,
+        },
+        RangeSpec {
+            name: RANGE_ROAD_SHIMANO_RACE.to_string(),
+            rings: vec![52, 36],
+            cogs: vec![11, 12, 13, 14, 15, 16, 17, 19, 21, 24, 27, 30],
+            virtual_ratios: None,
+        },
+        RangeSpec {
+            name: RANGE_ROAD_SRAM_CLIMB.to_string(),
+            rings: vec![46, 33],
+            cogs: vec![10, 11, 12, 13, 15, 17, 19, 21, 24, 28, 32, 36],
+            virtual_ratios: None,
+        },
+        RangeSpec {
+            name: RANGE_GRAVEL_GRX.to_string(),
+            rings: vec![48, 31],
+            cogs: vec![11, 12, 13, 14, 15, 17, 19, 21, 24, 28, 32, 36],
+            virtual_ratios: None,
+        },
+        RangeSpec {
+            name: RANGE_MTB_SHIMANO_1X12.to_string(),
+            rings: vec![32],
+            cogs: vec![10, 12, 14, 16, 18, 21, 24, 28, 33, 39, 45, 51],
+            virtual_ratios: None,
+        },
+        RangeSpec {
+            name: RANGE_MTB_SRAM_EAGLE.to_string(),
+            rings: vec![32],
+            cogs: vec![10, 12, 14, 16, 18, 21, 24, 28, 32, 36, 42, 52],
+            virtual_ratios: None,
+        },
         RangeSpec {
             name: RANGE_MIXED.to_string(),
             rings: Vec::new(),
@@ -441,13 +484,23 @@ mod tests {
             .unwrap()
     }
 
+    fn by_name<'a>(sets: &'a [RangeSpec], name: &str) -> &'a RangeSpec {
+        sets.iter().find(|set| set.name == name).unwrap()
+    }
+
     #[test]
-    fn ranges_match_zwift_names_and_sizes() {
+    fn ranges_match_zwift_and_real_groupset_specs() {
         let sets = ranges(&[46, 30], &[11, 32]);
         let names: Vec<_> = sets.iter().map(|set| set.name.as_str()).collect();
         assert_eq!(
             names,
             vec![
+                RANGE_ROAD_SHIMANO_COMPACT,
+                RANGE_ROAD_SHIMANO_RACE,
+                RANGE_ROAD_SRAM_CLIMB,
+                RANGE_GRAVEL_GRX,
+                RANGE_MTB_SHIMANO_1X12,
+                RANGE_MTB_SRAM_EAGLE,
                 RANGE_MIXED,
                 RANGE_FLAT,
                 RANGE_ALL_ROUND,
@@ -455,19 +508,67 @@ mod tests {
                 RANGE_CUSTOM
             ]
         );
-        let mixed = &sets[0];
+        let mixed = by_name(&sets, RANGE_MIXED);
         assert_eq!(mixed.virtual_ratios.as_ref().unwrap().len(), 24);
         assert!((mixed.virtual_ratios.as_ref().unwrap()[0] - 0.750).abs() < 1e-6);
         assert!((mixed.virtual_ratios.as_ref().unwrap()[23] - 2.800).abs() < 1e-3);
-        assert_eq!(sets[1].rings, vec![53, 39]);
-        assert_eq!(sets[1].cogs.first(), Some(&10));
-        assert_eq!(sets[1].cogs.last(), Some(&28));
-        assert_eq!(sets[2].rings, vec![48, 35]);
-        assert_eq!(sets[2].cogs.first(), Some(&10));
-        assert_eq!(sets[2].cogs.last(), Some(&33));
-        assert_eq!(sets[3].rings, vec![43, 30]);
-        assert_eq!(sets[3].cogs.first(), Some(&10));
-        assert_eq!(sets[3].cogs.last(), Some(&36));
+
+        let flat = by_name(&sets, RANGE_FLAT);
+        assert_eq!(flat.rings, vec![53, 39]);
+        assert_eq!(flat.cogs.first(), Some(&10));
+        assert_eq!(flat.cogs.last(), Some(&28));
+
+        let all_round = by_name(&sets, RANGE_ALL_ROUND);
+        assert_eq!(all_round.rings, vec![48, 35]);
+        assert_eq!(all_round.cogs.first(), Some(&10));
+        assert_eq!(all_round.cogs.last(), Some(&33));
+
+        let climb = by_name(&sets, RANGE_CLIMB);
+        assert_eq!(climb.rings, vec![43, 30]);
+        assert_eq!(climb.cogs.first(), Some(&10));
+        assert_eq!(climb.cogs.last(), Some(&36));
+
+        let road_compact = by_name(&sets, RANGE_ROAD_SHIMANO_COMPACT);
+        assert_eq!(road_compact.rings, vec![50, 34]);
+        assert_eq!(
+            road_compact.cogs,
+            vec![11, 12, 13, 14, 15, 17, 19, 21, 24, 27, 30, 34]
+        );
+
+        let road_race = by_name(&sets, RANGE_ROAD_SHIMANO_RACE);
+        assert_eq!(road_race.rings, vec![52, 36]);
+        assert_eq!(
+            road_race.cogs,
+            vec![11, 12, 13, 14, 15, 16, 17, 19, 21, 24, 27, 30]
+        );
+
+        let sram_road = by_name(&sets, RANGE_ROAD_SRAM_CLIMB);
+        assert_eq!(sram_road.rings, vec![46, 33]);
+        assert_eq!(
+            sram_road.cogs,
+            vec![10, 11, 12, 13, 15, 17, 19, 21, 24, 28, 32, 36]
+        );
+
+        let grx = by_name(&sets, RANGE_GRAVEL_GRX);
+        assert_eq!(grx.rings, vec![48, 31]);
+        assert_eq!(
+            grx.cogs,
+            vec![11, 12, 13, 14, 15, 17, 19, 21, 24, 28, 32, 36]
+        );
+
+        let xt = by_name(&sets, RANGE_MTB_SHIMANO_1X12);
+        assert_eq!(xt.rings, vec![32]);
+        assert_eq!(
+            xt.cogs,
+            vec![10, 12, 14, 16, 18, 21, 24, 28, 33, 39, 45, 51]
+        );
+
+        let eagle = by_name(&sets, RANGE_MTB_SRAM_EAGLE);
+        assert_eq!(eagle.rings, vec![32]);
+        assert_eq!(
+            eagle.cogs,
+            vec![10, 12, 14, 16, 18, 21, 24, 28, 32, 36, 42, 52]
+        );
     }
 
     #[test]
@@ -508,7 +609,8 @@ mod tests {
 
     #[test]
     fn virtual_range_has_no_rings() {
-        let mixed = ranges(&[50], &[11]).into_iter().next().unwrap();
+        let sets = ranges(&[50], &[11]);
+        let mixed = by_name(&sets, RANGE_MIXED).clone();
         let mut drivetrain = Drivetrain::new(mixed, 1.0);
         assert!(!drivetrain.shift_ring(false));
         assert!(drivetrain.shift_cog(true));
@@ -516,6 +618,30 @@ mod tests {
         assert_eq!(drivetrain.front_label(), None);
         assert_eq!(drivetrain.front_gear_number(), None);
         assert_eq!(drivetrain.rear_gear_number(), None);
+    }
+
+    #[test]
+    fn single_ring_mtb_steps_rear_cogs_only() {
+        let sets = ranges(&[50, 34], &[11, 30]);
+        let xt = by_name(&sets, RANGE_MTB_SHIMANO_1X12).clone();
+        let mut drivetrain = Drivetrain::new(xt, 1.0);
+        assert!(!drivetrain.is_virtual());
+        assert_eq!(drivetrain.front_gear_count(), Some(1));
+        assert_eq!(drivetrain.rear_gear_count(), Some(12));
+        assert!(!drivetrain.shift_ring(true));
+        assert!(!drivetrain.shift_ring(false));
+        assert!(!drivetrain.toggle_ring());
+
+        while drivetrain.shift_cog(false) {}
+        assert_eq!(drivetrain.rear_gear_number(), Some(1));
+        assert_eq!(drivetrain.cog_label().as_deref(), Some("51T"));
+
+        while drivetrain.shift_cog(true) {}
+        assert_eq!(drivetrain.rear_gear_number(), Some(12));
+        assert_eq!(drivetrain.cog_label().as_deref(), Some("10T"));
+        let (min, max) = drivetrain.ratio_bounds();
+        assert!((min - 32.0 / 51.0).abs() < 1e-5);
+        assert!((max - 32.0 / 10.0).abs() < 1e-5);
     }
 
     #[test]
@@ -588,13 +714,13 @@ mod tests {
     #[test]
     fn ratio_bounds_cover_the_whole_range() {
         let sets = ranges(&[53, 39], &[10, 11, 12, 13, 14, 15, 16, 17, 19, 21, 24, 28]);
-        let flat = Drivetrain::new(sets[1].clone(), 1.0);
+        let flat = Drivetrain::new(by_name(&sets, RANGE_FLAT).clone(), 1.0);
         let (min, max) = flat.ratio_bounds();
         assert!((min - 39.0 / 28.0).abs() < 1e-5);
         assert!((max - 53.0 / 10.0).abs() < 1e-5);
         assert!(flat.ratio() >= min && flat.ratio() <= max);
 
-        let mixed = Drivetrain::new(sets[0].clone(), 1.0);
+        let mixed = Drivetrain::new(by_name(&sets, RANGE_MIXED).clone(), 1.0);
         let (min, max) = mixed.ratio_bounds();
         assert!((min - 0.75).abs() < 1e-4);
         assert!((max - 2.80).abs() < 1e-3);

@@ -57,8 +57,8 @@ The core BLE, protocol, drivetrain, and session logic lives in a UI-independent 
 
 Download the latest Windows x64 build from [GitHub Releases](https://github.com/paulwongkwan/RideBridge/releases):
 
-- `RideBridge_0.1.0_x64-setup.exe` — NSIS installer (recommended)
-- `RideBridge_0.1.0_x64_en-US.msi` — Windows MSI installer
+- `RideBridge_0.1.1_x64-setup.exe` — NSIS installer (recommended)
+- `RideBridge_0.1.1_x64_en-US.msi` — Windows MSI installer
 - `ridebridge.exe` — standalone portable executable
 
 ### First ride
@@ -94,6 +94,12 @@ Download the latest Windows x64 build from [GitHub Releases](https://github.com/
 
 | Preset | Layout | Ratios / Teeth |
 | --- | --- | --- |
+| `Road · Shimano 12s Compact 50/34 11-34` | 2×12 | Rings `50, 34` · Cassette `11, 12, 13, 14, 15, 17, 19, 21, 24, 27, 30, 34` |
+| `Road · Shimano 12s Race 52/36 11-30` | 2×12 | Rings `52, 36` · Cassette `11, 12, 13, 14, 15, 16, 17, 19, 21, 24, 27, 30` |
+| `Road · SRAM AXS 12s 46/33 10-36` | 2×12 | Rings `46, 33` · Cassette `10, 11, 12, 13, 15, 17, 19, 21, 24, 28, 32, 36` |
+| `Gravel · Shimano GRX 2x12 48/31 11-36` | 2×12 | Rings `48, 31` · Cassette `11, 12, 13, 14, 15, 17, 19, 21, 24, 28, 32, 36` |
+| `MTB · Shimano XT 1x12 32T 10-51` | 1×12 | Ring `32` · Cassette `10, 12, 14, 16, 18, 21, 24, 28, 33, 39, 45, 51` |
+| `MTB · SRAM Eagle 1x12 32T 10-52` | 1×12 | Ring `32` · Cassette `10, 12, 14, 16, 18, 21, 24, 28, 32, 36, 42, 52` |
 | `Mixed Terrain 1x24` | 1×24 virtual | `0.750` – `2.800` (Zwift default) |
 | `Flat 53/39 10-28` | 2×11 | Rings `53, 39` · Cassette `10, 11, 12, 13, 14, 15, 17, 19, 21, 24, 28` |
 | `All-Arounder 48/35 10-33` | 2×12 | Rings `48, 35` · Cassette `10, 11, 12, 13, 14, 15, 17, 19, 21, 24, 28, 33` |

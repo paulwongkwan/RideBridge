@@ -27,8 +27,9 @@ export default function RideView({
     snapshot.rides[0].status === "connected" &&
     snapshot.rides[1].status === "connected";
 
-  const isSplit2x =
-    !snapshot.isVirtualGear && snapshot.frontGear != null && snapshot.rearGear != null;
+  const hasCassette = !snapshot.isVirtualGear && snapshot.rearGear != null;
+  const hasMultiRing = hasCassette && (snapshot.frontCount ?? 0) > 1;
+  const singleRingCassette = hasCassette && !hasMultiRing;
   const ringsAsc = [...snapshot.rings].sort((a, b) => a - b);
   const cogsDesc = [...snapshot.cogs].sort((a, b) => b - a);
   const maxCog = cogsDesc[0] ?? 1;
@@ -94,12 +95,16 @@ export default function RideView({
           <div>
             <div className="flex items-center gap-2">
               <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
-                {isSplit2x ? "Front × Rear" : "Virtual gear"}
+                {hasMultiRing
+                  ? "Front × Rear"
+                  : singleRingCassette
+                    ? `1×${snapshot.rearCount} Cassette`
+                    : "Virtual gear"}
               </span>
               <Badge tone="lime">{shiftStyleLabel[snapshot.shiftStyle]}</Badge>
             </div>
 
-            {isSplit2x ? (
+            {hasMultiRing ? (
               <>
                 <div className="mt-3 flex items-end gap-3">
                   <span className="tabular text-[76px] font-semibold leading-[0.85] text-[#c8f135]">
@@ -116,6 +121,22 @@ export default function RideView({
                   <span>ratio {snapshot.ratio.toFixed(2)}</span>
                   {snapshot.gearFront ? <Badge>Front (L) {snapshot.gearFront}</Badge> : null}
                   {snapshot.gearCog ? <Badge>Rear (R) {snapshot.gearCog}</Badge> : null}
+                </div>
+              </>
+            ) : singleRingCassette ? (
+              <>
+                <div className="mt-3 flex items-end gap-3">
+                  <span className="tabular text-[76px] font-semibold leading-[0.85] text-[#c8f135]">
+                    {String(snapshot.rearGear).padStart(2, "0")}
+                  </span>
+                  <span className="mb-2 text-lg text-slate-500">/ {snapshot.rearCount}</span>
+                </div>
+                <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-slate-400">
+                  <span className="font-medium text-slate-200">{snapshot.gearLabel}</span>
+                  <span>·</span>
+                  <span>ratio {snapshot.ratio.toFixed(2)}</span>
+                  {snapshot.gearFront ? <Badge>Front {snapshot.gearFront}</Badge> : null}
+                  {snapshot.gearCog ? <Badge>Rear {snapshot.gearCog}</Badge> : null}
                 </div>
               </>
             ) : (
@@ -135,7 +156,7 @@ export default function RideView({
             )}
           </div>
 
-          {isSplit2x && snapshot.shiftStyle !== "sequential" ? (
+          {hasMultiRing && snapshot.shiftStyle !== "sequential" ? (
             <div className="flex flex-wrap items-center gap-3">
               <div className="rounded-2xl border border-[#223047] bg-black/20 p-2.5">
                 <div className="mb-1.5 text-center text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
@@ -184,7 +205,9 @@ export default function RideView({
             <div className="flex items-center gap-2.5">
               <button
                 aria-label="Easier gear"
-                onClick={() => send({ type: "shift", delta: -1 })}
+                onClick={() =>
+                  send(singleRingCassette ? { type: "shiftRear", delta: -1 } : { type: "shift", delta: -1 })
+                }
                 className="group flex h-16 w-20 flex-col items-center justify-center gap-1 rounded-2xl border border-[#2a3546] bg-[#151c26] text-slate-200 transition-colors hover:border-lime-300/40 hover:bg-[#1a2330]"
               >
                 <ArrowDown className="h-4 w-4 text-slate-400 group-hover:text-lime-200" />
@@ -192,7 +215,9 @@ export default function RideView({
               </button>
               <button
                 aria-label="Harder gear"
-                onClick={() => send({ type: "shift", delta: 1 })}
+                onClick={() =>
+                  send(singleRingCassette ? { type: "shiftRear", delta: 1 } : { type: "shift", delta: 1 })
+                }
                 className="group flex h-16 w-20 flex-col items-center justify-center gap-1 rounded-2xl border border-lime-300/30 bg-lime-300/10 text-slate-100 transition-colors hover:bg-lime-300/20"
               >
                 <ArrowUp className="h-4 w-4 text-lime-200" />
@@ -202,7 +227,7 @@ export default function RideView({
           )}
         </div>
 
-        {isSplit2x ? (
+        {hasCassette ? (
           <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#223047] bg-black/20 px-4 py-3">
             <div className="flex items-center gap-2">
               <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">

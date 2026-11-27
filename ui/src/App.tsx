@@ -144,8 +144,14 @@ export default function App() {
     }
   }, [snapshot?.uiActionSeq, diagnostics, tab]);
 
+  const singleRingCassette = Boolean(
+    snapshot && !snapshot.isVirtualGear && (snapshot.frontCount ?? 0) === 1,
+  );
   const splitKeyboard = Boolean(
-    snapshot && !snapshot.isVirtualGear && snapshot.shiftStyle !== "sequential",
+    snapshot &&
+      !snapshot.isVirtualGear &&
+      (snapshot.frontCount ?? 0) > 1 &&
+      snapshot.shiftStyle !== "sequential",
   );
 
   useEffect(() => {
@@ -168,6 +174,8 @@ export default function App() {
               ? { type: "shiftFront", delta: -1 }
               : { type: "shiftRear", delta: -1 },
           );
+        } else if (singleRingCassette) {
+          send({ type: "shiftRear", delta: -1 });
         } else {
           send({ type: "shift", delta: -1 });
         }
@@ -179,6 +187,8 @@ export default function App() {
               ? { type: "shiftFront", delta: 1 }
               : { type: "shiftRear", delta: 1 },
           );
+        } else if (singleRingCassette) {
+          send({ type: "shiftRear", delta: 1 });
         } else {
           send({ type: "shift", delta: 1 });
         }
@@ -188,7 +198,7 @@ export default function App() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [send, splitKeyboard]);
+  }, [send, splitKeyboard, singleRingCassette]);
 
   if (!snapshot || !draft) {
     return (
