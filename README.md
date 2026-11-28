@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/images/banner.png" alt="RideBridge — Bluetooth LE Virtual Shifting & Braking Bridge" width="100%" />
+</p>
+
 # RideBridge
 
 A lightweight Windows desktop Bluetooth LE bridge between **Zwift Ride** handlebar controllers and smart bike trainers. RideBridge lets you use virtual shifting, front/rear 2× gearing, braking, and telemetry directly with your trainer — with **no Zwift game client required**.
@@ -8,6 +12,7 @@ The core BLE, protocol, drivetrain, and session logic lives in a UI-independent 
 
 ## Table of contents
 
+- [Screenshots](#screenshots)
 - [Features](#features)
 - [Requirements & compatibility](#requirements--compatibility)
 - [Installation & quick start](#installation--quick-start)
@@ -20,6 +25,19 @@ The core BLE, protocol, drivetrain, and session logic lives in a UI-independent 
 - [Building from source & testing](#building-from-source--testing)
 - [Troubleshooting](#troubleshooting)
 - [Protocol credits & disclaimer](#protocol-credits--disclaimer)
+
+---
+
+## Screenshots
+
+### Ride — Live drivetrain, telemetry & braking
+![RideBridge Ride View](docs/images/ride.png)
+
+### Devices — Trainer, Ride L/R live button pads & BLE scanner
+![RideBridge Devices View](docs/images/devices.png)
+
+### Setup — Drivetrain, braking, trainer protocol & button map
+![RideBridge Setup View](docs/images/setup.png)
 
 ---
 
